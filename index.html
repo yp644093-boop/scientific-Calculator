@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Calc | Advanced Scientific Suite</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-background">
+        <div class="mesh-gradient"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="nav-item active" onclick="switchTab('calc')" title="Calculator">
+                <i data-lucide="calculator"></i>
+            </div>
+            <div class="nav-item" onclick="switchTab('history')" title="History">
+                <i data-lucide="history"></i>
+            </div>
+            <div class="nav-item" onclick="switchTab('converter')" title="Units">
+                <i data-lucide="refresh-cw"></i>
+            </div>
+            <div class="nav-item" onclick="switchTab('age')" title="Age Calculator">
+                <i data-lucide="calendar"></i>
+            </div>
+            <div class="nav-item" onclick="openGraph()" title="Graphing">
+                <i data-lucide="line-chart"></i>
+            </div>
+            <div class="spacer"></div>
+            <div class="nav-item" id="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                <i data-lucide="moon" id="theme-icon"></i>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <!-- Header -->
+            <header class="calc-header">
+                <div class="title-group">
+                    <h1>Quantum<span>Calc</span></h1>
+                    <span class="mode-badge" id="mode-text">Basic Mode</span>
+                </div>
+                <div class="action-group">
+                    <button class="icon-btn" id="voice-btn" onclick="toggleVoice()" title="Voice Input">
+                        <i data-lucide="mic"></i>
+                    </button>
+                    <button class="icon-btn" onclick="toggleScientific()" title="Scientific Toggle">
+                        <i data-lucide="layers"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Calculator Section -->
+            <section id="calc-tab" class="tab-content active">
+                <div class="display-container">
+                    <div class="display-glass">
+                        <div class="memory-indicator" id="mem-indicator"></div>
+                        <div class="prev-exp" id="prev-display"></div>
+                        <div class="current-input" id="main-display">0</div>
+                        <div class="live-result" id="live-preview"></div>
+                    </div>
+                </div>
+
+                <div class="numpad-grid basic-mode" id="numpad">
+                    <!-- Scientific Row (Hidden in basic) -->
+                    <div class="button-row scientific-only">
+                        <button class="btn btn-sci" onclick="input('sin(')">sin</button>
+                        <button class="btn btn-sci" onclick="input('cos(')">cos</button>
+                        <button class="btn btn-sci" onclick="input('tan(')">tan</button>
+                        <button class="btn btn-sci" onclick="input('log(')">log</button>
+                        <button class="btn btn-sci" onclick="input('pow(')">x<sup>y</sup></button>
+                    </div>
+                    <div class="button-row scientific-only">
+                        <button class="btn btn-sci" onclick="input('sqrt(')">√</button>
+                        <button class="btn btn-sci" onclick="input('pi')">π</button>
+                        <button class="btn btn-sci" onclick="input('e')">e</button>
+                        <button class="btn btn-sci" onclick="input('(')">(</button>
+                        <button class="btn btn-sci" onclick="input(')')">)</button>
+                    </div>
+
+                    <!-- Utility Row -->
+                    <div class="button-row">
+                        <button class="btn btn-util" onclick="clearAll()">AC</button>
+                        <button class="btn btn-util" onclick="backspace()">DEL</button>
+                        <button class="btn btn-util" onclick="input('%')">%</button>
+                        <button class="btn btn-op" onclick="input('/')">÷</button>
+                    </div>
+
+                    <!-- Number Rows -->
+                    <div class="button-row">
+                        <button class="btn" onclick="input('7')">7</button>
+                        <button class="btn" onclick="input('8')">8</button>
+                        <button class="btn" onclick="input('9')">9</button>
+                        <button class="btn btn-op" onclick="input('*')">×</button>
+                    </div>
+                    <div class="button-row">
+                        <button class="btn" onclick="input('4')">4</button>
+                        <button class="btn" onclick="input('5')">5</button>
+                        <button class="btn" onclick="input('6')">6</button>
+                        <button class="btn btn-op" onclick="input('-')">−</button>
+                    </div>
+                    <div class="button-row">
+                        <button class="btn" onclick="input('1')">1</button>
+                        <button class="btn" onclick="input('2')">2</button>
+                        <button class="btn" onclick="input('3')">3</button>
+                        <button class="btn btn-op" onclick="input('+')">+</button>
+                    </div>
+                    <div class="button-row">
+                        <button class="btn" onclick="input('0')">0</button>
+                        <button class="btn" onclick="input('.')">.</button>
+                        <button class="btn btn-copy" onclick="copyResult()" title="Copy Result">
+                            <i data-lucide="copy"></i>
+                        </button>
+                        <button class="btn btn-eq" onclick="evaluateExpr()">=</button>
+                    </div>
+
+                    <!-- Memory Controls (Bottom Expandable) -->
+                    <div class="memory-controls">
+                        <button class="btn btn-mem" onclick="memOp('MC')">MC</button>
+                        <button class="btn btn-mem" onclick="memOp('MR')">MR</button>
+                        <button class="btn btn-mem" onclick="memOp('M+')">M+</button>
+                        <button class="btn btn-mem" onclick="memOp('M-')">M-</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section id="history-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2>Recent History</h2>
+                    <button class="text-btn" onclick="clearHistory()">Clear All</button>
+                </div>
+                <div class="history-list" id="history-content">
+                    <p class="empty-msg">No calculations yet</p>
+                </div>
+            </section>
+
+            <!-- Converter Section -->
+            <section id="converter-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2>Unit Converter</h2>
+                </div>
+                <div class="converter-box">
+                    <select id="unit-type" onchange="updateUnits()">
+                        <option value="length">Length</option>
+                        <option value="weight">Weight</option>
+                        <option value="temp">Temperature</option>
+                        <option value="currency">Currency (Live)</option>
+                    </select>
+                    <div class="conversion-row">
+                        <input type="number" id="unit-from-val" value="1" oninput="convertUnits()">
+                        <select id="unit-from" onchange="convertUnits()"></select>
+                    </div>
+                    <div class="swap-icon">
+                        <i data-lucide="arrow-down-up"></i>
+                    </div>
+                    <div class="conversion-row">
+                        <input type="number" id="unit-to-val" readonly>
+                        <select id="unit-to" onchange="convertUnits()"></select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Age Calculator Section -->
+            <section id="age-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2>Age Calculator</h2>
+                </div>
+                <div class="converter-box">
+                    <div class="input-group">
+                        <label>Date of Birth</label>
+                        <input type="date" id="dob-input" onchange="app.calculateAge()">
+                    </div>
+                    <div class="age-result-grid" id="age-result">
+                        <div class="age-card">
+                            <span class="age-val" id="age-years">-</span>
+                            <span class="age-label">Years</span>
+                        </div>
+                        <div class="age-card">
+                            <span class="age-val" id="age-months">-</span>
+                            <span class="age-label">Months</span>
+                        </div>
+                        <div class="age-card">
+                            <span class="age-val" id="age-days">-</span>
+                            <span class="age-label">Days</span>
+                        </div>
+                    </div>
+                    <div class="next-birthday-box">
+                        <p>Next Birthday in: <span id="next-birthday">-</span></p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Graph Modal -->
+    <div id="graph-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Function Grapher</h3>
+                <button class="close-btn" onclick="closeGraph()">&times;</button>
+            </div>
+            <div class="graph-input-group">
+                <span>f(x) = </span>
+                <input type="text" id="graph-expr" placeholder="sin(x) * x">
+                <button onclick="plotGraph()">Plot</button>
+            </div>
+            <div class="canvas-container">
+                <canvas id="graph-canvas"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Sounds Overlay -->
+    <audio id="click-sound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+
+    <script src="script.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
